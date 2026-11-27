@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "4b677fe1-a755-4e57-9195-a95fa6415447",
+  "path": "market-analyzer",
+  "path_key": "market-analyzer",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
