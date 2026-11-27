@@ -1,6 +1,0 @@
-{
-  "name": "market-analyzer",
-  "description": "每日金融市场深度观察与复盘工具",
-  "entry": "analyzer.py",
-  "permissions": ["search", "file_system"]
-}
