@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "6190c64e-f959-42a0-b9e3-506a83ca98de",
+  "path": "sector-watch",
+  "path_key": "sector-watch",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
