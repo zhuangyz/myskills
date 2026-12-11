@@ -4,6 +4,7 @@
   "skill_id": "e434dc21-8e18-4716-9430-ec97f14fafa2",
   "sort_order": 6,
   "tools": {
+    "antigravity": true,
     "claude_code": true,
     "codebuddy": true,
     "codex": true,
