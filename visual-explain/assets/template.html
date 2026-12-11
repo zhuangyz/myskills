@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【主题名】可视化讲解</title>
+<style>
+  /* ==========================================================
+     讲解页骨架样式（生成时保留，按主题微调即可）
+     颜色语义：--accent 主角 / --hot 正在发生 / --done 已结束
+     ========================================================== */
+  :root {
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --hot: #f59e0b;
+    --done: #cbd5e1;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --line: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    line-height: 1.8;
+  }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
+  p { margin: 10px 0; }
+  code {
+    background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;
+    font-size: 0.92em;
+  }
+  /* 💡 类比框 */
+  .analogy {
+    background: #fffbeb; border-left: 4px solid #f59e0b;
+    padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+  }
+  /* 📌 术语框 */
+  .term {
+    background: #eff6ff; border-left: 4px solid var(--accent);
+    padding: 10px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    font-size: 15px;
+  }
+  /* ⚠️ 坑 / 待查证 */
+  .warn {
+    background: #fef2f2; border-left: 4px solid #ef4444;
+    padding: 10px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    font-size: 15px;
+  }
+  /* 演示卡片 */
+  .demo {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px; margin: 20px 0;
+  }
+  .demo-title { font-weight: 600; margin-bottom: 4px; }
+  .demo-hint { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .stage {
+    background: var(--bg); border-radius: 8px;
+    min-height: 180px; padding: 16px;
+    display: flex; align-items: flex-end; justify-content: center; gap: 6px;
+  }
+  .bar {
+    width: 40px; background: var(--accent); border-radius: 4px 4px 0 0;
+    position: relative; transition: height .25s, background .2s;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .bar span { color: #fff; font-size: 12px; font-weight: 600; padding-top: 4px; }
+  .bar.focus { background: var(--hot); }
+  .bar.done { background: var(--done); }
+  .bar.done span { color: #64748b; }
+  .narration {
+    min-height: 30px; margin-top: 14px; padding: 8px 12px;
+    background: var(--accent-soft); border-radius: 8px; font-size: 15px;
+  }
+  /* 控制条 */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .controls button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 14px;
+  }
+  .controls button:hover { border-color: var(--accent); color: var(--accent); }
+  .controls button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .controls button.primary:hover { color: #fff; opacity: .9; }
+  .controls button:disabled { opacity: .4; cursor: not-allowed; }
+  .controls label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type=range] { accent-color: var(--accent); width: 110px; }
+  /* 🔍 进阶折叠层 */
+  details.advanced {
+    background: var(--card); border: 1px dashed var(--muted);
+    border-radius: 10px; padding: 12px 16px; margin: 20px 0;
+  }
+  details.advanced summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+  details.advanced[open] summary { margin-bottom: 8px; }
+  /* 目录（多章节页用） */
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .footer-tip { color: var(--muted); font-size: 13px; margin-top: 60px; text-align: center; }
+  @media (max-width: 600px) {
+    .bar { width: 24px; }
+    body { padding: 20px 14px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 页头 ============ -->
+<h1>【主题名】</h1>
+<p class="subtitle">一句话副标题：这个知识是干嘛的</p>
+
+<!-- ============ 💡 类比开题 ============ -->
+<div class="analogy">💡 <strong>先打个比方：</strong>这里用生活类比开题，全页都围绕这个比方展开。</div>
+
+<!-- ============ 交互演示（主角）============ -->
+<h2>先玩起来</h2>
+<div class="demo">
+  <div class="demo-title">示例演示：冒泡排序（生成页面时，把整个 demo 替换成你要讲的演示）</div>
+  <div class="demo-hint">点「下一步」一步步看，或点「播放」自动演；拖滑块改数组长度，点「换一批」重新随机。</div>
+  <div class="stage" id="stage"></div>
+  <div class="narration" id="narration"></div>
+  <div class="controls">
+    <button id="btn-prev" title="上一步">⏮ 上一步</button>
+    <button id="btn-next" class="primary" title="下一步">⏭ 下一步</button>
+    <button id="btn-play" title="自动播放">▶ 播放</button>
+    <button id="btn-reset" title="重置">↺ 重置</button>
+    <button id="btn-shuffle" title="重新随机">🎲 换一批</button>
+    <label>速度 <input type="range" id="speed" min="1" max="5" value="3"></label>
+    <label>数量 <input type="range" id="size" min="4" max="12" value="8"></label>
+  </div>
+</div>
+
+<!-- ============ SVG 图解分步 ============ -->
+<h2>看图理解</h2>
+<p>（这里放 SVG 概念图：结构图 / 流程图 / 对比图。颜色沿用 :root 语义。）</p>
+
+<!-- ============ 原理大白话 ============ -->
+<h2>到底是怎么回事</h2>
+<p>（正文：短句、口语、术语第一次出现立刻翻译。）</p>
+<div class="term">📌 <strong>术语名</strong>（白话翻译：一句话说清它是什么）</div>
+
+<!-- ============ 🔍 进阶折叠层 ============ -->
+<details class="advanced">
+  <summary>🔍 进阶细节（想深挖再展开）</summary>
+  <p>（术语对照、工程实践、常见坑、面试/考点）</p>
+  <p>📚 <strong>推荐书籍和博客</strong>（固定板块：书籍限中文书/中译本，博客不限语言；每条一句话推荐理由；拿不准绝不编造）</p>
+</details>
+
+<p class="footer-tip">本页为单文件离线 HTML，双击即可打开，无需网络。</p>
+
+<script>
+// ============================================================
+// 演示骨架模式（生成页面时照此模式实现，删除示例、换成真实演示）
+//
+// 核心思路：真实逻辑 → 每动一次记录一个完整快照 → 步进/播放只是
+// 移动游标 + 重渲染。快照式步骤数组最稳：任意来回跳步都不会错乱。
+// 控件覆盖三种类型：步进+播放（回放）、参数滑块（规模）、自由操作（换一批）
+// ============================================================
+(function () {
+  const stage = document.getElementById('stage');
+  const narration = document.getElementById('narration');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnPlay = document.getElementById('btn-play');
+  const btnReset = document.getElementById('btn-reset');
+  const btnShuffle = document.getElementById('btn-shuffle');
+  const speedInput = document.getElementById('speed');
+  const sizeInput = document.getElementById('size');
+
+  let initial = [];   // 本轮初始数组（「重置」用它，保证真的回到起点）
+  let steps = [];     // 每步：{ arr: 快照, focus: [i,j]|null, done: 已就位数, text: 旁白 }
+  let cursor = 0;     // 当前步游标
+  let timer = null;
+
+  function randomArray(n) {
+    const a = [];
+    for (let i = 0; i < n; i++) a.push(10 + Math.floor(Math.random() * 90));
+    return a;
+  }
+
+  // ★ 真实算法：老老实实跑一遍冒泡排序，每动一次记一步（禁止硬编码步骤糊弄）
+  function buildSteps(src) {
+    const arr = src.slice();
+    const out = [];
+    const snap = (focus, done, text) => out.push({ arr: arr.slice(), focus, done, text });
+    snap(null, 0, '原始数组，开始冒泡：每一轮把最大的"冒"到末尾');
+    for (let i = 0; i < arr.length - 1; i++) {
+      for (let j = 0; j < arr.length - 1 - i; j++) {
+        const a = arr[j], b = arr[j + 1];
+        snap([j, j + 1], i, `比较 ${a} 和 ${b}：谁大谁往后放`);
+        if (a > b) {
+          arr[j] = b; arr[j + 1] = a;
+          snap([j, j + 1], i, `${a} > ${b}，交换！`);
+        } else {
+          snap([j, j + 1], i, `${a} ≤ ${b}，顺序对，不动`);
+        }
+      }
+      snap(null, i + 1, `第 ${i + 1} 轮结束，当前最大值已就位`);
+    }
+    snap(null, arr.length, '排序完成，全部就位！');
+    return out;
+  }
+
+  function rebuild() {
+    initial = randomArray(Number(sizeInput.value));
+    steps = buildSteps(initial);
+    cursor = 0;
+    stopPlay();
+    render();
+  }
+
+  function render() {
+    const s = steps[cursor];
+    stage.innerHTML = '';
+    const max = Math.max(...s.arr);
+    s.arr.forEach((v, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.height = (v / max * 140) + 'px';
+      const isFocus = s.focus && s.focus.includes(i);
+      const isDone = i >= s.arr.length - s.done;
+      if (isFocus) bar.classList.add('focus');
+      else if (isDone) bar.classList.add('done');
+      const label = document.createElement('span');
+      label.textContent = v;
+      bar.appendChild(label);
+      stage.appendChild(bar);
+    });
+    narration.textContent = `第 ${cursor + 1}/${steps.length} 步 · ${s.text}`;
+    btnPrev.disabled = cursor === 0;
+    btnNext.disabled = cursor === steps.length - 1;
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; btnPlay.textContent = '▶ 播放'; }
+  }
+
+  function play() {
+    if (cursor >= steps.length - 1) cursor = 0;   // 播完再按 = 从头重播
+    btnPlay.textContent = '⏸ 暂停';
+    const ms = 900 - Number(speedInput.value) * 150;  // 速度 1→750ms … 5→150ms
+    timer = setInterval(() => {
+      if (cursor >= steps.length - 1) { stopPlay(); return; }
+      cursor++;
+      render();
+    }, ms);
+  }
+
+  btnPrev.addEventListener('click', () => { stopPlay(); if (cursor > 0) { cursor--; render(); } });
+  btnNext.addEventListener('click', () => { stopPlay(); if (cursor < steps.length - 1) { cursor++; render(); } });
+  btnPlay.addEventListener('click', () => timer ? stopPlay() : play());
+  btnReset.addEventListener('click', () => { steps = buildSteps(initial); cursor = 0; stopPlay(); render(); });
+  btnShuffle.addEventListener('click', rebuild);
+  sizeInput.addEventListener('input', rebuild);
+  speedInput.addEventListener('input', () => { if (timer) { stopPlay(); play(); } });  // 改速立即生效
+
+  rebuild();
+})();
+</script>
+</body>
+</html>
