@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "skill_id": "d8cec595-842a-4003-a6f5-8454e25b77c5",
+  "path": "visual-explain",
+  "path_key": "visual-explain",
+  "enabled": true,
+  "tags": [
+    "学习讲解"
+  ],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
