@@ -119,14 +119,15 @@ CHANGELOGS/202612/<主题>/
   - 在 Orca 中将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独改过 ZCode 参数，确保包含 `--mode yolo`）；
   - 若已在交互会话中遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
   - *(注：开启 `yolo` 后修改与命令会自动执行，开工前务必先保证 `git status` 基线清晰或先 `git commit` 留还原点。)*
-- **推荐模式**：
-  - **长任务 / 多任务（推荐）**：在 Orca 终端里打开 zcode TUI 交互模式（方便观察子代理状态、遇到业务阻塞可直接人工回复）：
+- **默认且首选：TUI 交互模式（长任务禁止优先用 `-p`）**
+  - **为什么不用 `-p` / `--prompt`**：`-p` 无头模式在执行期间不会展示实时步骤和 subagent 进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 之类后台日志，直到全部任务结束才一次性输出结果，既看不清进度也无法在遇到业务阻塞时现场回复。
+  - **推荐启动命令（TUI 交互模式）**：在 Orca 终端中直接启动全屏 TUI，进入后再粘贴 `§5.2` 的父 Agent 启动指令（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
     ```bash
     zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
     ```
-  - **短演练 / 全自动模式**：使用 `--prompt`（或 `--target`）并保持 `--mode yolo`：
+  - **仅限脚本/短演练的兜底（无头模式）**：仅在明确需要非交互脚本调用时使用 `-p`，且必须加 `--verbose` 才能看到过程日志：
     ```bash
-    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
+    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo --verbose -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
     ```
 - **不要把几千字任务塞进命令行参数**：所有指令与上下文都在 `04-多Agent任务执行器.md` 与 `tasks/T0N-*.md` 中，喂给 zcode 的启动指令保持简短。
 

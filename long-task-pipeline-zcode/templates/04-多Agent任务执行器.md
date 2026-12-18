@@ -12,18 +12,18 @@
 
 ## 1. 启动方式（Orca + zcode）
 
-### A. 在 Orca 终端启动 zcode
+### A. 在 Orca 终端启动 zcode（默认用 TUI，不用 `-p`）
 
-推荐用交互式 TUI，**默认开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，避免 Write/Edit/Bash 写入与 MCP 调用（如 Figma MCP）反复卡授权，同时保证严格串行与实时观测：
+**必须优先用交互式 TUI**（进入后再粘贴下方 §1.B 启动指令），**默认开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，既避免 Write/Edit/Bash 写入与 MCP 调用反复卡授权，又能实时看到父 Agent 与 subagent 的执行进度（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
 
 ```bash
 zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
 ```
 
+> - **长任务不要用 `-p` / `--prompt` 无头模式**：`-p` 执行过程中不展示实时进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 等后台日志，难以观测状态，也无法现场回复业务阻塞。若仅作脚本化短演练必须用 `-p`，请务必加上 `--verbose`：
+>   `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
 > - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
 > - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
-> - 若希望以无头模式试跑，可用：
->   `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
 
 ### B. 喂给 zcode 的父 Agent 启动指令（直接复制）
 
