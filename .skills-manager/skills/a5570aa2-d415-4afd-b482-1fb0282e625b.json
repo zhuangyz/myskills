@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "a5570aa2-d415-4afd-b482-1fb0282e625b",
+  "path": "long-task-pipeline-zcode",
+  "path_key": "long-task-pipeline-zcode",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
