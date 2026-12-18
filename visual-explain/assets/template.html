@@ -10,15 +10,16 @@
      颜色语义：--accent 主角 / --hot 正在发生 / --done 已结束
      ========================================================== */
   :root {
-    --accent: #2563eb;
-    --accent-soft: #dbeafe;
+    color-scheme: dark;
+    --accent: #3b82f6;
+    --accent-soft: #172554;
     --hot: #f59e0b;
-    --done: #cbd5e1;
-    --ink: #1e293b;
-    --muted: #64748b;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --line: #e2e8f0;
+    --done: #475569;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --bg: #0b1120;
+    --card: #111827;
+    --line: #334155;
   }
   * { box-sizing: border-box; }
   body {
@@ -35,23 +36,23 @@
   h2 { font-size: 21px; margin: 40px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
   p { margin: 10px 0; }
   code {
-    background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;
+    background: var(--accent-soft); color: #93c5fd; padding: 1px 6px; border-radius: 4px;
     font-size: 0.92em;
   }
   /* 💡 类比框 */
   .analogy {
-    background: #fffbeb; border-left: 4px solid #f59e0b;
+    background: #2e1f08; border-left: 4px solid #f59e0b;
     padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
   }
   /* 📌 术语框 */
   .term {
-    background: #eff6ff; border-left: 4px solid var(--accent);
+    background: #172554; border-left: 4px solid var(--accent);
     padding: 10px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
     font-size: 15px;
   }
   /* ⚠️ 坑 / 待查证 */
   .warn {
-    background: #fef2f2; border-left: 4px solid #ef4444;
+    background: #2d0f12; border-left: 4px solid #ef4444;
     padding: 10px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
     font-size: 15px;
   }
@@ -75,7 +76,7 @@
   .bar span { color: #fff; font-size: 12px; font-weight: 600; padding-top: 4px; }
   .bar.focus { background: var(--hot); }
   .bar.done { background: var(--done); }
-  .bar.done span { color: #64748b; }
+  .bar.done span { color: #cbd5e1; }
   .narration {
     min-height: 30px; margin-top: 14px; padding: 8px 12px;
     background: var(--accent-soft); border-radius: 8px; font-size: 15px;
@@ -83,7 +84,7 @@
   /* 控制条 */
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
   .controls button {
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border: 1px solid var(--line); background: #1e293b; color: var(--ink);
     padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 14px;
   }
   .controls button:hover { border-color: var(--accent); color: var(--accent); }
@@ -101,7 +102,7 @@
   details.advanced[open] summary { margin-bottom: 8px; }
   /* 目录（多章节页用） */
   .toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; }
-  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a { color: #60a5fa; text-decoration: none; }
   .toc a:hover { text-decoration: underline; }
   .footer-tip { color: var(--muted); font-size: 13px; margin-top: 60px; text-align: center; }
   @media (max-width: 600px) {
