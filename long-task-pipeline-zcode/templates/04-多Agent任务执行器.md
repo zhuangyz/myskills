@@ -12,21 +12,39 @@
 
 ## 1. 启动方式（Orca + zcode）
 
-### A. 在 Orca 终端启动 zcode（默认用 TUI，不用 `-p`）
+### A. 一键交接 Prompt（推荐：直接复制这一整段到另一个 AI Agent 会话）
 
-**必须优先用交互式 TUI**（进入后再粘贴下方 §1.B 启动指令），**默认指定 `GLM-5.3-Flash` 模型（`--model account:bigmodel-individual-coding-plan/GLM-5.3-Flash`）**、**开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，既保证模型一致与 Write/Edit/Bash 写入/MCP 调用不卡授权，又能实时看到父 Agent 与 subagent 的执行进度（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
+把下面**一整段**复制到 Orca 里新开的另一个 AI Agent 会话（Antigravity / Claude / Codex），它会一步完成「拉起 `zcode` TUI + 自动喂入父 Agent 指令」，无需你手动分两步操作：
+
+```text
+请作为本次长任务的启动与监工 Agent，帮我自动拉起 zcode 并开始执行 <主题> T01–T0N（你不要自己写业务代码）。
+
+执行步骤：
+1. 开工快检：确认工作目录 <项目根目录> 正确、当前无其他写入型 Agent 在运行，并查看一次 `git status --short` 记录基线。
+2. 用 `orca-cli` 在 <项目根目录> 对应的 worktree 新开一个终端，启动 zcode 全屏 TUI（不要用 `-p` 无头模式）：
+   zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
+   （若当前环境没有 `orca` CLI 无法自动驱动 TUI，先停下来告诉我，不要擅自改写业务代码。）
+3. 等待 zcode TUI 初始化就绪后，向该终端发送下方「父 Agent 启动指令」并回车。
+4. 确认 zcode 已开始读取执行器文档并推进第一个任务后，向我汇报终端标识和当前状态即可；不要与 zcode 并发修改工作区。
+
+--- 需发送到 zcode 的父 Agent 启动指令 ---
+按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。
+
+你是父 Agent，只负责任务编排、状态管理、验收和阻塞处理，不要自己直接写业务代码。
+每个开发任务必须调用你内置的 subagent 工具交给独立子代理完成，且不携带父会话无关历史。
+严格串行：一次只运行一个会修改工作区的开发 subagent，等它完成并验收通过后再派下一个。
+从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
+```
+
+### B. 手动分步启动（备用：自己在 Orca 终端拉起 zcode 再贴指令）
+
+如果不想通过另一个 AI Agent 会话拉起，也可以手动在终端启动全屏 TUI（默认指定 `GLM-5.3-Flash`、开启 `--mode yolo`、关闭 subagent 默认后台模式；TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
 
 ```bash
 zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
 ```
 
-> - **模型约定**：默认使用 `GLM-5.3-Flash`（`--model` 仅作用于本次会话，不修改全局默认配置；若用户指定其他模型或账号 provider 不同，按实际 `<provider>/<model>` 替换；会话内可用 `/model` 核对或切换）。
-> - **长任务不要用 `-p` / `--prompt` 无头模式**：`-p` 执行过程中不展示实时进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 等后台日志，难以观测状态，也无法现场回复业务阻塞。若仅作脚本化短演练必须用 `-p`，请务必加上 `--verbose`：
->   `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
-> - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
-> - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
-
-### B. 喂给 zcode 的父 Agent 启动指令（直接复制）
+进入 TUI 后，粘贴下方父 Agent 启动指令：
 
 ```text
 按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。
@@ -36,6 +54,12 @@ zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/
 严格串行：一次只运行一个会修改工作区的开发 subagent，等它完成并验收通过后再派下一个。
 从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
 ```
+
+> - **模型约定**：默认使用 `GLM-5.3-Flash`（`--model` 仅作用于本次会话，不修改全局默认配置；若用户指定其他模型或账号 provider 不同，按实际 `<provider>/<model>` 替换；会话内可用 `/model` 核对或切换）。
+> - **长任务不要用 `-p` / `--prompt` 无头模式**：`-p` 执行过程中不展示实时进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 等后台日志，难以观测状态，也无法现场回复业务阻塞。若仅作脚本化短演练必须用 `-p`，请务必加上 `--verbose`：
+>   `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
+> - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
+> - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
 
 启动前确认：
 

@@ -38,7 +38,7 @@ whenToUse: 用户希望在 Orca 中用 Antigravity 写方案和拆任务、再�
 | P3 任务拆分 | Antigravity | `tasks/T01-*.md` … | 一个界面/模块一个任务；卡片完全自包含 |
 | P4 任务编排器 | Antigravity | `02-任务编排器.md` | 每个任务有依赖、状态、通过门槛、阻塞条件 |
 | P5 状态路由 | Antigravity | `03-流程与状态路由.md` | 每个按钮有去向，每个状态有唯一落点（非 UI 任务可裁剪） |
-| P6 zcode 执行器 | Antigravity | `04-多Agent任务执行器.md` | zcode 启动命令、父 Agent 启动指令、串行 subagent 规则、返修兜底、验收流程齐全 |
+| P6 zcode 执行器 | Antigravity | `04-多Agent任务执行器.md` | 一键交接 Prompt（合并拉起 zcode 与喂入指令）、zcode 启动参数、串行 subagent 规则、返修兜底、验收流程齐全 |
 | P7 恢复检查点 | Antigravity | `05-执行恢复检查点.md` | 检查点字段（含 `zcode sessionId`）、租约规则、恢复步骤、幂等规则齐全 |
 | P8 执行与验收 | **zcode（父 + subagent）** | 代码 + 自检 + 状态更新 | zcode 串行派发 subagent 完成全部任务并完成集成验收 |
 | P9 终审收口（可选） | Antigravity | diff 复核 + 最终交付说明 | Antigravity 检查 git diff 与门禁，确认全部任务终态 |
@@ -109,7 +109,31 @@ CHANGELOGS/202612/<主题>/
 
 ## 5. 执行协议（Orca + zcode 父 Agent + subagent）
 
-### 5.1 启动 zcode 的推荐方式（避免踩坑）
+### 5.1 一键交接 Prompt（默认首选，复制到另一个 AI Agent 会话即可）
+
+Antigravity 完成 P0–P7 规划并跑完门禁后，**必须直接输出下面这一整段「一键交接 Prompt」**（已把“拉起 zcode”与“喂入父 Agent 指令”合并为一步）。用户只需复制这一段粘贴到另一个 AI Agent 会话（如 Orca 中新开的 Antigravity / Claude / Codex），由该会话自动通过 `orca-cli` 拉起 `zcode` TUI 并发送执行指令，无需手动分两步操作：
+
+```text
+请作为本次长任务的启动与监工 Agent，帮我自动拉起 zcode 并开始执行 <主题> T01–T0N（你不要自己写业务代码）。
+
+执行步骤：
+1. 开工快检：确认工作目录 <项目根目录> 正确、当前无其他写入型 Agent 在运行，并查看一次 `git status --short` 记录基线。
+2. 用 `orca-cli` 在 <项目根目录> 对应的 worktree 新开一个终端，启动 zcode 全屏 TUI（不要用 `-p` 无头模式）：
+   zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
+   （若当前环境没有 `orca` CLI 无法自动驱动 TUI，先停下来告诉我，不要擅自改写业务代码。）
+3. 等待 zcode TUI 初始化就绪后，向该终端发送下方「父 Agent 启动指令」并回车。
+4. 确认 zcode 已开始读取执行器文档并推进第一个任务后，向我汇报终端标识和当前状态即可；不要与 zcode 并发修改工作区。
+
+--- 需发送到 zcode 的父 Agent 启动指令 ---
+按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。
+
+你是父 Agent，只负责任务编排、状态管理、验收和阻塞处理，不要自己直接写业务代码。
+每个开发任务必须调用你内置的 subagent 工具交给独立子代理完成，且不携带父会话无关历史。
+严格串行：一次只运行一个会修改工作区的开发 subagent，等它完成并验收通过后再派下一个。
+从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
+```
+
+### 5.2 启动 zcode 的核心参数与手动备用方式（避免踩坑）
 
 - **强推荐参数 1：`--agent-always-background off`**
   `zcode` 默认将 subagent 放在后台运行（`--agent-always-background on`），容易破坏“单写入队列”或导致非交互模式提前退出。跑本流水线时显式关闭后台模式，确保父 Agent 同步等待每个 subagent 完成并验收。
@@ -123,7 +147,7 @@ CHANGELOGS/202612/<主题>/
   默认显式指定 **GLM-5.3-Flash** 执行长任务流水线（`--model` 仅作用于当前会话，不改全局默认配置；若用户另有指定模型则按用户要求替换，若账号 provider 不同则替换为对应 `<provider>/GLM-5.3-Flash`）。进入 TUI 后也可用 `/model` 核对或切换为 `GLM-5.3-Flash`。
 - **默认且首选：TUI 交互模式（长任务禁止优先用 `-p`）**
   - **为什么不用 `-p` / `--prompt`**：`-p` 无头模式在执行期间不会展示实时步骤和 subagent 进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 之类后台日志，直到全部任务结束才一次性输出结果，既看不清进度也无法在遇到业务阻塞时现场回复。
-  - **推荐启动命令（TUI 交互模式）**：在 Orca 终端中直接启动全屏 TUI，进入后再粘贴 `§5.2` 的父 Agent 启动指令（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
+  - **手动分步启动命令（备用，不想用 §5.1 一键交接时）**：在 Orca 终端中启动全屏 TUI，进入后再粘贴 `§5.1` 中的父 Agent 启动指令（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
     ```bash
     zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
     ```
@@ -132,17 +156,6 @@ CHANGELOGS/202612/<主题>/
     zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
     ```
 - **不要把几千字任务塞进命令行参数**：所有指令与上下文都在 `04-多Agent任务执行器.md` 与 `tasks/T0N-*.md` 中，喂给 zcode 的启动指令保持简短。
-
-### 5.2 喂给 zcode 的启动指令
-
-```text
-按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。
-
-你是父 Agent，只负责任务编排、状态管理、验收和阻塞处理，不要自己直接写业务代码。
-每个开发任务必须调用你内置的 subagent 工具交给独立子代理完成，且不携带父会话无关历史。
-严格串行：一次只运行一个会修改工作区的开发 subagent，等它完成并验收通过后再派下一个。
-从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
-```
 
 ### 5.3 职责划分
 
@@ -167,7 +180,19 @@ CHANGELOGS/202612/<主题>/
 
 **把“任务状态”和“运行状态”分开持久化**：任务状态在 `02-任务编排器.md`；运行状态（含 `zcode sessionId`）在 `05-执行恢复检查点.md`。
 
-恢复时有两种路径：
+恢复时推荐直接复制「一键恢复交接 Prompt」到另一个 AI Agent 会话（由其用 `orca-cli` 自动恢复 zcode 会话并发送恢复指令）：
+
+```text
+请帮我恢复中断的 zcode 长任务（<主题>），你不要自己写业务代码：
+1. 先检查 <路径>/05-执行恢复检查点.md 的租约与运行状态，确认当前没有仍在运行的写入型 zcode/subagent。
+2. 用 `orca-cli` 在 <项目根目录> 新开终端，优先执行同会话续跑命令：
+   zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo -c
+   （如已知具体 sessionId 则改用 `--resume <sessionId>`；若原会话不可恢复则去掉 `-c` 新开会话）。
+3. 等待 zcode TUI 就绪后，发送以下恢复指令并回车：
+   读取 <路径>/05-执行恢复检查点.md 与 02-任务编排器.md，检查上一次执行是否完成。先确认没有仍在运行的写入型 subagent，再根据检查点、任务状态和工作区实际 diff 决定续跑或返工。
+```
+
+手动恢复也有两条路径：
 1. **同会话续跑（优先）**：若只是中断了当前终端，先用 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo -c`（续跑当前目录最近会话）或 `--resume <sessionId>` 恢复原 zcode 会话，再发送恢复指令。
 2. **新会话续跑**：若原会话不可恢复，新开 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo`，发送恢复启动指令：
    ```text
