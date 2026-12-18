@@ -119,15 +119,17 @@ CHANGELOGS/202612/<主题>/
   - 在 Orca 中将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独改过 ZCode 参数，确保包含 `--mode yolo`）；
   - 若已在交互会话中遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
   - *(注：开启 `yolo` 后修改与命令会自动执行，开工前务必先保证 `git status` 基线清晰或先 `git commit` 留还原点。)*
+- **强推荐参数 3：`--model account:bigmodel-individual-coding-plan/GLM-5.3-Flash`（默认指定 GLM 5.3 Flash）**
+  默认显式指定 **GLM-5.3-Flash** 执行长任务流水线（`--model` 仅作用于当前会话，不改全局默认配置；若用户另有指定模型则按用户要求替换，若账号 provider 不同则替换为对应 `<provider>/GLM-5.3-Flash`）。进入 TUI 后也可用 `/model` 核对或切换为 `GLM-5.3-Flash`。
 - **默认且首选：TUI 交互模式（长任务禁止优先用 `-p`）**
   - **为什么不用 `-p` / `--prompt`**：`-p` 无头模式在执行期间不会展示实时步骤和 subagent 进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 之类后台日志，直到全部任务结束才一次性输出结果，既看不清进度也无法在遇到业务阻塞时现场回复。
   - **推荐启动命令（TUI 交互模式）**：在 Orca 终端中直接启动全屏 TUI，进入后再粘贴 `§5.2` 的父 Agent 启动指令（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
     ```bash
-    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
+    zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
     ```
   - **仅限脚本/短演练的兜底（无头模式）**：仅在明确需要非交互脚本调用时使用 `-p`，且必须加 `--verbose` 才能看到过程日志：
     ```bash
-    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo --verbose -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
+    zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
     ```
 - **不要把几千字任务塞进命令行参数**：所有指令与上下文都在 `04-多Agent任务执行器.md` 与 `tasks/T0N-*.md` 中，喂给 zcode 的启动指令保持简短。
 
@@ -166,8 +168,8 @@ CHANGELOGS/202612/<主题>/
 **把“任务状态”和“运行状态”分开持久化**：任务状态在 `02-任务编排器.md`；运行状态（含 `zcode sessionId`）在 `05-执行恢复检查点.md`。
 
 恢复时有两种路径：
-1. **同会话续跑（优先）**：若只是中断了当前终端，先用 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -c`（续跑当前目录最近会话）或 `--resume <sessionId>` 恢复原 zcode 会话，再发送恢复指令。
-2. **新会话续跑**：若原会话不可恢复，新开 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo`，发送恢复启动指令：
+1. **同会话续跑（优先）**：若只是中断了当前终端，先用 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo -c`（续跑当前目录最近会话）或 `--resume <sessionId>` 恢复原 zcode 会话，再发送恢复指令。
+2. **新会话续跑**：若原会话不可恢复，新开 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo`，发送恢复启动指令：
    ```text
    读取 <路径>/05-执行恢复检查点.md 与 02-任务编排器.md，检查上一次执行是否完成。
    先确认没有仍在运行的写入型 subagent，再根据检查点、任务状态和工作区实际 diff 决定续跑或返工。

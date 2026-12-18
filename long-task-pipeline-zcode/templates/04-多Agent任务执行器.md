@@ -14,14 +14,15 @@
 
 ### A. 在 Orca 终端启动 zcode（默认用 TUI，不用 `-p`）
 
-**必须优先用交互式 TUI**（进入后再粘贴下方 §1.B 启动指令），**默认开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，既避免 Write/Edit/Bash 写入与 MCP 调用反复卡授权，又能实时看到父 Agent 与 subagent 的执行进度（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
+**必须优先用交互式 TUI**（进入后再粘贴下方 §1.B 启动指令），**默认指定 `GLM-5.3-Flash` 模型（`--model account:bigmodel-individual-coding-plan/GLM-5.3-Flash`）**、**开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，既保证模型一致与 Write/Edit/Bash 写入/MCP 调用不卡授权，又能实时看到父 Agent 与 subagent 的执行进度（TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
 
 ```bash
-zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
+zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
 ```
 
+> - **模型约定**：默认使用 `GLM-5.3-Flash`（`--model` 仅作用于本次会话，不修改全局默认配置；若用户指定其他模型或账号 provider 不同，按实际 `<provider>/<model>` 替换；会话内可用 `/model` 核对或切换）。
 > - **长任务不要用 `-p` / `--prompt` 无头模式**：`-p` 执行过程中不展示实时进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 等后台日志，难以观测状态，也无法现场回复业务阻塞。若仅作脚本化短演练必须用 `-p`，请务必加上 `--verbose`：
->   `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
+>   `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
 > - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
 > - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
 
@@ -39,7 +40,7 @@ zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
 启动前确认：
 
 - [ ] 工作目录是项目根目录（`--cwd` 指向正确目录/worktree）
-- [ ] 已以 `--agent-always-background off --mode yolo` 启动（或在会话内执行 `/mode yolo`），确保文件写入、Bash 与 MCP 调用默认放行
+- [ ] 已以 `--model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo` 启动（或在会话内通过 `/model` 与 `/mode yolo` 确认），确保默认使用 `GLM-5.3-Flash` 且文件写入、Bash 与 MCP 调用默认放行
 - [ ] 真源在 **zcode 侧** 已确认可访问（本地文件可读 / 所需 MCP 已在 zcode 中连接，可用 `/mcp status` 核对）
 - [ ] 没有其他 Agent（含 Antigravity）正在同时修改这个工作区
 - [ ] 已记录工作区基线：`git status --short`（建议开工前先 `git commit` 留还原点；基线内的用户改动全程保护，不得回退或覆盖）
@@ -116,7 +117,7 @@ T0N 验收未通过，问题如下：
 
 - 短暂连接失败 / 503 / 超时：**不标记任务为阻塞**，按检查点续跑。
 - 租约有效期内不启动新的写入者。
-- 恢复时优先在 Orca 终端用 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -c` 或 `--resume <sessionId>` 续跑；不可续跑时再新开会话并读取检查点。
+- 恢复时优先在 Orca 终端用 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo -c` 或 `--resume <sessionId>` 续跑；不可续跑时再新开会话并读取检查点。
 
 ## 8. 最终收口
 
