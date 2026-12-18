@@ -111,16 +111,22 @@ CHANGELOGS/202612/<主题>/
 
 ### 5.1 启动 zcode 的推荐方式（避免踩坑）
 
-- **强推荐参数：`--agent-always-background off`**
+- **强推荐参数 1：`--agent-always-background off`**
   `zcode` 默认将 subagent 放在后台运行（`--agent-always-background on`），容易破坏“单写入队列”或导致非交互模式提前退出。跑本流水线时显式关闭后台模式，确保父 Agent 同步等待每个 subagent 完成并验收。
+- **强推荐参数 2：`--mode yolo`（默认给最大权限）**
+  长任务流水线需要连续执行工作区文件写入（Write / Edit / Bash）以及 MCP 工具读取（如 Figma MCP），默认权限会在每个任务卡授权。启动时**必须默认给最大权限**：
+  - CLI 启动显式加 `--mode yolo`；
+  - 在 Orca 中将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独改过 ZCode 参数，确保包含 `--mode yolo`）；
+  - 若已在交互会话中遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
+  - *(注：开启 `yolo` 后修改与命令会自动执行，开工前务必先保证 `git status` 基线清晰或先 `git commit` 留还原点。)*
 - **推荐模式**：
   - **长任务 / 多任务（推荐）**：在 Orca 终端里打开 zcode TUI 交互模式（方便观察子代理状态、遇到业务阻塞可直接人工回复）：
     ```bash
-    zcode --cwd "<项目根目录>" --agent-always-background off
+    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
     ```
-  - **短演练 / 全自动模式**：使用 `--prompt`（或 `--target`）并明确 `--mode`（如 `build` / `yolo` / `guarded`）：
+  - **短演练 / 全自动模式**：使用 `--prompt`（或 `--target`）并保持 `--mode yolo`：
     ```bash
-    zcode --cwd "<项目根目录>" --agent-always-background off --mode build -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
+    zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -p "请阅读 <路径>/04-多Agent任务执行器.md 并按其中 §1 的启动指令执行 T01–T0N。"
     ```
 - **不要把几千字任务塞进命令行参数**：所有指令与上下文都在 `04-多Agent任务执行器.md` 与 `tasks/T0N-*.md` 中，喂给 zcode 的启动指令保持简短。
 
@@ -159,8 +165,8 @@ CHANGELOGS/202612/<主题>/
 **把“任务状态”和“运行状态”分开持久化**：任务状态在 `02-任务编排器.md`；运行状态（含 `zcode sessionId`）在 `05-执行恢复检查点.md`。
 
 恢复时有两种路径：
-1. **同会话续跑（优先）**：若只是中断了当前终端，先用 `zcode -c`（续跑当前目录最近会话）或 `zcode --resume <sessionId>` 恢复原 zcode 会话，再发送恢复指令。
-2. **新会话续跑**：若原会话不可恢复，新开 `zcode --cwd "<项目根目录>" --agent-always-background off`，发送恢复启动指令：
+1. **同会话续跑（优先）**：若只是中断了当前终端，先用 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -c`（续跑当前目录最近会话）或 `--resume <sessionId>` 恢复原 zcode 会话，再发送恢复指令。
+2. **新会话续跑**：若原会话不可恢复，新开 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo`，发送恢复启动指令：
    ```text
    读取 <路径>/05-执行恢复检查点.md 与 02-任务编排器.md，检查上一次执行是否完成。
    先确认没有仍在运行的写入型 subagent，再根据检查点、任务状态和工作区实际 diff 决定续跑或返工。

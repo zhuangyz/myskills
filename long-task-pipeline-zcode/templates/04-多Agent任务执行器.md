@@ -14,14 +14,16 @@
 
 ### A. 在 Orca 终端启动 zcode
 
-推荐用交互式 TUI 并关闭 subagent 默认后台模式，保证严格串行与实时观测：
+推荐用交互式 TUI，**默认开启最大权限（`--mode yolo`）**并关闭 subagent 默认后台模式，避免 Write/Edit/Bash 写入与 MCP 调用（如 Figma MCP）反复卡授权，同时保证严格串行与实时观测：
 
 ```bash
-zcode --cwd "<项目根目录>" --agent-always-background off
+zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo
 ```
 
-> 若希望以无头模式试跑，可用：
-> `zcode --cwd "<项目根目录>" --agent-always-background off --mode build -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
+> - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
+> - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
+> - 若希望以无头模式试跑，可用：
+>   `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
 
 ### B. 喂给 zcode 的父 Agent 启动指令（直接复制）
 
@@ -36,11 +38,11 @@ zcode --cwd "<项目根目录>" --agent-always-background off
 
 启动前确认：
 
-- [ ] 工作目录是项目根目录（`--cwd` 指向正确 worktree）
-- [ ] 已以 `--agent-always-background off` 启动（确保写入型 subagent 同步等待返回）
-- [ ] 真源在 **zcode 侧** 已确认可访问（本地文件可读 / 所需 MCP 已在 zcode 中连接）
+- [ ] 工作目录是项目根目录（`--cwd` 指向正确目录/worktree）
+- [ ] 已以 `--agent-always-background off --mode yolo` 启动（或在会话内执行 `/mode yolo`），确保文件写入、Bash 与 MCP 调用默认放行
+- [ ] 真源在 **zcode 侧** 已确认可访问（本地文件可读 / 所需 MCP 已在 zcode 中连接，可用 `/mcp status` 核对）
 - [ ] 没有其他 Agent（含 Antigravity）正在同时修改这个工作区
-- [ ] 已记录工作区基线：`git status --short`（基线内的用户改动全程保护，不得回退或覆盖）
+- [ ] 已记录工作区基线：`git status --short`（建议开工前先 `git commit` 留还原点；基线内的用户改动全程保护，不得回退或覆盖）
 
 ## 2. 角色与边界
 
@@ -114,7 +116,7 @@ T0N 验收未通过，问题如下：
 
 - 短暂连接失败 / 503 / 超时：**不标记任务为阻塞**，按检查点续跑。
 - 租约有效期内不启动新的写入者。
-- 恢复时优先在 Orca 终端用 `zcode -c` 或 `zcode --resume <sessionId>` 续跑；不可续跑时再新开会话并读取检查点。
+- 恢复时优先在 Orca 终端用 `zcode --cwd "<项目根目录>" --agent-always-background off --mode yolo -c` 或 `--resume <sessionId>` 续跑；不可续跑时再新开会话并读取检查点。
 
 ## 8. 最终收口
 
