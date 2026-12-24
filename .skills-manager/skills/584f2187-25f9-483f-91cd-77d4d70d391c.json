@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "584f2187-25f9-483f-91cd-77d4d70d391c",
+  "path": "gemini-command-zcode",
+  "path_key": "gemini-command-zcode",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

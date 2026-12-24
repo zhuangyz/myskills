@@ -10,20 +10,20 @@
 
 关联：[开发计划](01-开发计划.md) · [任务编排器](02-任务编排器.md) · [执行恢复检查点](05-执行恢复检查点.md)
 
-## 1. 启动方式（Orca + zcode）
+## 1. 启动方式（引用 `gemini-command-zcode`）
+
+`zcode` 的启动参数、TUI 交互原则、无头模式限制与排障统一遵循 **`gemini-command-zcode`** skill。
 
 ### A. 一键交接 Prompt（推荐：直接复制这一整段到另一个 AI Agent 会话）
 
-把下面**一整段**复制到 Orca 里新开的另一个 AI Agent 会话（Antigravity / Claude / Codex），它会一步完成「拉起 `zcode` TUI + 自动喂入父 Agent 指令」，无需你手动分两步操作：
+把下面**一整段**复制到另一个 AI Agent 会话，它会按 `gemini-command-zcode` 规范一步完成「拉起 `zcode` TUI + 自动喂入父 Agent 指令」：
 
 ```text
-请作为本次长任务的启动与监工 Agent，帮我自动拉起 zcode 并开始执行 <主题> T01–T0N（你不要自己写业务代码）。
+请作为本次长任务的启动与监工 Agent，按 `gemini-command-zcode` skill 的规范拉起 zcode 并开始执行 <主题> T01–T0N（你不要自己写业务代码）。
 
 执行步骤：
-1. 开工快检：确认工作目录 <项目根目录> 正确、当前无其他写入型 Agent 在运行，并查看一次 `git status --short` 记录基线。
-2. 用 `orca-cli` 在 <项目根目录> 对应的 worktree 新开一个终端，启动 zcode 全屏 TUI（不要用 `-p` 无头模式）：
-   zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
-   （若当前环境没有 `orca` CLI 无法自动驱动 TUI，先停下来告诉我，不要擅自改写业务代码。）
+1. 按 `gemini-command-zcode` 完成开工快检（确认工作目录 <项目根目录> 正确、无其他写入型 Agent 运行、查看 `git status --short` 记录基线）。
+2. 按 `gemini-command-zcode` 在 <项目根目录> 新开交互式终端启动 zcode 全屏 TUI（不要用 `-p` 无头模式；若当前环境无法自动驱动 TUI，先停下来告诉我，不要擅自改写业务代码）。
 3. 等待 zcode TUI 初始化就绪后，向该终端发送下方「父 Agent 启动指令」并回车。
 4. 确认 zcode 已开始读取执行器文档并推进第一个任务后，向我汇报终端标识和当前状态即可；不要与 zcode 并发修改工作区。
 
@@ -36,35 +36,14 @@
 从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
 ```
 
-### B. 手动分步启动（备用：自己在 Orca 终端拉起 zcode 再贴指令）
+### B. 手动分步启动（备用）
 
-如果不想通过另一个 AI Agent 会话拉起，也可以手动在终端启动全屏 TUI（默认指定 `GLM-5.3-Flash`、开启 `--mode yolo`、关闭 subagent 默认后台模式；TUI 中可按 `Ctrl + O` 展开/折叠工具调用详情）：
-
-```bash
-zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo
-```
-
-进入 TUI 后，粘贴下方父 Agent 启动指令：
-
-```text
-按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。
-
-你是父 Agent，只负责任务编排、状态管理、验收和阻塞处理，不要自己直接写业务代码。
-每个开发任务必须调用你内置的 subagent 工具交给独立子代理完成，且不携带父会话无关历史。
-严格串行：一次只运行一个会修改工作区的开发 subagent，等它完成并验收通过后再派下一个。
-从 02-任务编排器.md 中第一个依赖已满足的"待执行"任务开始，持续执行到所有任务完成或出现必须由用户确认的业务阻塞。不要在完成单个任务后结束整个会话。
-```
-
-> - **模型约定**：默认使用 `GLM-5.3-Flash`（`--model` 仅作用于本次会话，不修改全局默认配置；若用户指定其他模型或账号 provider 不同，按实际 `<provider>/<model>` 替换；会话内可用 `/model` 核对或切换）。
-> - **长任务不要用 `-p` / `--prompt` 无头模式**：`-p` 执行过程中不展示实时进度，终端只会刷出 `ZCode Built-in skipped (not-due)` 等后台日志，难以观测状态，也无法现场回复业务阻塞。若仅作脚本化短演练必须用 `-p`，请务必加上 `--verbose`：
->   `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo --verbose -p "按照 <路径>/04-多Agent任务执行器.md 执行 <主题> T01–T0N。"`
-> - 在 Orca 中建议将 **Settings → Agents → Agent Permissions** 设为 **Yolo**（若单独自定义过 ZCode 参数，确保包含 `--mode yolo`）。
-> - 若已在会话内遇到权限阻塞，直接输入 `/mode yolo` 切换（并可用 `/mcp status` 确认所需 MCP 已连接）。
+按 `gemini-command-zcode` 的标准启动命令在终端打开 `zcode` 全屏 TUI，进入后粘贴上方「父 Agent 启动指令」即可。
 
 启动前确认：
 
 - [ ] 工作目录是项目根目录（`--cwd` 指向正确目录/worktree）
-- [ ] 已以 `--model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo` 启动（或在会话内通过 `/model` 与 `/mode yolo` 确认），确保默认使用 `GLM-5.3-Flash` 且文件写入、Bash 与 MCP 调用默认放行
+- [ ] 已按 `gemini-command-zcode` 标准参数启动 zcode TUI（确保默认模型、非后台 subagent 与自动放行权限生效）
 - [ ] 真源在 **zcode 侧** 已确认可访问（本地文件可读 / 所需 MCP 已在 zcode 中连接，可用 `/mcp status` 核对）
 - [ ] 没有其他 Agent（含 Antigravity）正在同时修改这个工作区
 - [ ] 已记录工作区基线：`git status --short`（建议开工前先 `git commit` 留还原点；基线内的用户改动全程保护，不得回退或覆盖）
@@ -141,7 +120,7 @@ T0N 验收未通过，问题如下：
 
 - 短暂连接失败 / 503 / 超时：**不标记任务为阻塞**，按检查点续跑。
 - 租约有效期内不启动新的写入者。
-- 恢复时优先在 Orca 终端用 `zcode --cwd "<项目根目录>" --model account:bigmodel-individual-coding-plan/GLM-5.3-Flash --agent-always-background off --mode yolo -c` 或 `--resume <sessionId>` 续跑；不可续跑时再新开会话并读取检查点。
+- 恢复时按 `gemini-command-zcode` 的中断恢复规范优先同会话续跑（或按 `sessionId` 恢复）；不可续跑时再新开会话并读取检查点。
 
 ## 8. 最终收口
 
