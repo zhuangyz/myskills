@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "26e8b0a3-e688-468e-a955-65da6446eb9a",
+  "path": "shared-memory",
+  "path_key": "shared-memory",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "local",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
