@@ -9,6 +9,7 @@
     "type": "git",
     "ref": "git@github.com:zhuangyz/myskills.git",
     "subpath": "manage-skills",
-    "branch": null
+    "branch": null,
+    "revision": "f374817aeb0ae648940dad7c15b49b610fb9eca2"
   }
 }
