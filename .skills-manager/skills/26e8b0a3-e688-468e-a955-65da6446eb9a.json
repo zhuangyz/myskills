@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "skill_id": "a5570aa2-d415-4afd-b482-1fb0282e625b",
-  "path": "long-task-pipeline-zcode",
-  "path_key": "long-task-pipeline-zcode",
+  "skill_id": "26e8b0a3-e688-468e-a955-65da6446eb9a",
+  "path": "shared-memory (2)",
+  "path_key": "shared-memory (2)",
   "enabled": true,
   "tags": [],
   "source": {
